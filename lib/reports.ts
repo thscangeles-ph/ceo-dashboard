@@ -249,11 +249,13 @@ export async function feedbackReport(a: FeedbackSummary, survey: Survey, o: { na
 
 /** Patient Feedback → Monthly Summary: one month next to the month before, as on the screen. */
 type ServiceRow = FeedbackSummary["services"][number];
-export async function feedbackMonthlySummaryReport(o: {
+/** What the Monthly Summary's PDF report and slides are made from: the page's survey, months, figures and comments. */
+export type MonthlySummaryInput = {
   survey: string; month: string; prevMonth: string; cur: FeedbackSummary; prev: FeedbackSummary | null;
   services: string[]; labels: Record<number, string>;
   comments: { month: string; type: CommentType; service: string; visit: string | null; text: string }[];
-}) {
+};
+export async function feedbackMonthlySummaryReport(o: MonthlySummaryInput) {
   const curName = monthText(o.month, true), prevName = monthText(o.prevMonth, true);
   const m = curName.split(" ")[0], pm = prevName.split(" ")[0];
   const r = await createReport({ title: `Patient Feedback Monthly Summary: ${o.survey}`, period: `${curName} compared with ${prevName}`, confidential: o.comments.length > 0 });
