@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import { RankedBars } from "@/components/charts";
 import { PdfButton } from "@/components/pdf-button";
 import { podcastReport } from "@/lib/reports";
+import { podcastSlides } from "@/lib/slides";
 import type { AnalyticsResponse, Format, ImportedFile, PlanFormat, PlanStatus, PodcastData, PodcastPlan, PodcastStore, Snapshot, Video } from "@/lib/podcast";
 import { engagementRate, episodeName, formatOf, FORMATS, localDay, mergeVideos, newPlan, PLAN_FORMATS, PLAN_STATUSES, planAlert, planEvents, readExport, sumKnown, videoIdOf } from "@/lib/podcast";
 
@@ -140,6 +141,7 @@ export function PodcastDashboard({ store, canEdit, actor }: { store: PodcastStor
           <p className="sub">The Heart Speaks on YouTube: views, episodes and clips, subscribers, and the recording and publishing schedule</p>
           <div className="crm-actions no-print">
             <PdfButton make={() => podcastReport({ channel, videos, history, plans: data.plans, today, fetchedAt: live?.fetchedAt ?? null })} />
+            <PdfButton make={() => podcastSlides({ channel, videos, history, plans: data.plans, today, fetchedAt: live?.fetchedAt ?? null })} label="Download slides" busyLabel="Making slides…" icon="slides" />
             <button type="button" className="btn btn-outline" onClick={() => { void refresh(true); void reload(); }} disabled={loading}><RefreshCw size={16} className={loading ? "spin" : undefined} />{loading ? "Refreshing…" : "Refresh"}</button>
           </div>
         </div>
