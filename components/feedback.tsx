@@ -5,6 +5,8 @@ import { AlertCircle, CheckCircle2, Eye, Info, RefreshCw, Search, Sheet } from "
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PdfButton } from "@/components/pdf-button";
 import { feedbackMonthlySummaryReport, feedbackReport } from "@/lib/reports";
+import type { MonthlySummaryInput } from "@/lib/reports";
+import { feedbackMonthlySummarySlides } from "@/lib/slides";
 import type { FeedbackSheet, Filters } from "@/lib/feedback";
 import type { CommentType, FeedbackSummary } from "@/lib/feedback";
 import { analyzeFeedback, buildSurvey, COMMENT_TYPES, commentKey, dayText, basisText, feedbackFindings, guessCommentType, monthText, pctText, shortNote, suggestImprovements } from "@/lib/feedback";
@@ -616,6 +618,14 @@ export function FeedbackMonthlySummary({ sources, loadTags }: {
     ...[...a.services].sort((x, y) => serviceNames.indexOf(x.section.name) - serviceNames.indexOf(y.section.name)).map((x) => ({ name: x.section.name, counts: sumCounts(x.questions), sub: `${pctText(x.csat)} · ${num(x.responses)}` })),
   ];
 
+  // What the PDF report and the slides are made from: exactly what the page shows.
+  const summaryInput: MonthlySummaryInput | null = cur && data && current ? {
+    survey: source.name, month: current, prevMonth: data.prevKey, cur, prev: prev ?? null, services: serviceNames,
+    labels: Object.fromEntries(pointsFor(labels).map((x) => [x.p, x.label])),
+    comments: [...data.prevComments.map((c) => ({ ...c, month: data.prevKey })), ...data.curComments.map((c) => ({ ...c, month: current }))]
+      .map((c) => ({ month: c.month, type: c.type, service: c.service, visit: c.response.visit, text: c.text })),
+  } : null;
+
   return (
     <>
       <header className="top">
@@ -623,12 +633,8 @@ export function FeedbackMonthlySummary({ sources, loadTags }: {
           <h1>Patient Feedback: Monthly Summary</h1>
           <p className="sub">One month at a glance, next to the month before: the main figures, each service&apos;s ratings and what patients wrote</p>
           <div className="crm-actions no-print">
-            {cur && data && current && <PdfButton make={() => feedbackMonthlySummaryReport({
-              survey: source.name, month: current, prevMonth: data.prevKey, cur, prev: prev ?? null, services: serviceNames,
-              labels: Object.fromEntries(pointsFor(labels).map((x) => [x.p, x.label])),
-              comments: [...data.prevComments.map((c) => ({ ...c, month: data.prevKey })), ...data.curComments.map((c) => ({ ...c, month: current }))]
-                .map((c) => ({ month: c.month, type: c.type, service: c.service, visit: c.response.visit, text: c.text })),
-            })} />}
+            {summaryInput && <PdfButton make={() => feedbackMonthlySummaryReport(summaryInput)} />}
+            {summaryInput && <PdfButton make={() => feedbackMonthlySummarySlides(summaryInput)} label="Download slides" busyLabel="Making slides…" icon="slides" />}
             <button type="button" className="btn btn-outline" onClick={() => void refresh(true)} disabled={loading}><RefreshCw size={16} className={loading ? "spin" : undefined} />{loading ? "Refreshing…" : "Refresh"}</button>
           </div>
         </div>

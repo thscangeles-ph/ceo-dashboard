@@ -22,7 +22,7 @@ const LINE: [number, number, number] = [230, 222, 208];
 const TINT: [number, number, number] = [248, 245, 239];
 const BAR: [number, number, number] = [184, 134, 11];
 
-async function logoData() {
+export async function logoData() {
   try {
     const blob = await (await fetch("/theheartspecialists.png")).blob();
     return await new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsDataURL(blob); });
